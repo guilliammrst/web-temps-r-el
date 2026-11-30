@@ -1,0 +1,223 @@
+<div class="min-h-screen bg-base-200">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-30 border-b border-base-300/70 bg-base-200/85 backdrop-blur">
+    <div class="container-page flex h-16 items-center justify-between">
+      <a routerLink="/" class="flex items-center gap-2.5" aria-label="Bistro Live, accueil">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg text-primary-content" aria-hidden="true">🍽</span>
+        <span class="font-display text-xl font-bold">Bistro Live</span>
+      </a>
+      <nav class="hidden items-center gap-7 text-sm font-medium text-base-content/70 md:flex" aria-label="Sections">
+        <a href="#fonctionnalites" class="hover:text-base-content">Fonctionnalités</a>
+        <a href="#fonctionnement" class="hover:text-base-content">Fonctionnement</a>
+        <a href="#roles" class="hover:text-base-content">Rôles</a>
+        <a href="#technique" class="hover:text-base-content">Technique</a>
+      </nav>
+      <a routerLink="/login" *ngIf="!signedIn()" class="btn btn-primary btn-sm">Se connecter</a>
+      <a routerLink="/app" *ngIf="signedIn()" class="btn btn-primary btn-sm">Ouvrir le service</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="container-page grid items-center gap-12 py-16 lg:grid-cols-2 lg:py-24">
+      <div>
+        <p class="eyebrow">Commandes et chat en temps réel</p>
+        <h1 class="mt-3 font-display text-4xl font-bold leading-tight sm:text-5xl">
+          Le service avance, <span class="text-primary">tout le monde le voit</span>.
+        </h1>
+        <p class="mt-5 max-w-xl text-lg text-base-content/70">
+          Bistro Live relie la salle, la cuisine et le responsable sur un même tableau. Chaque commande et chaque message
+          arrivent à la bonne personne, à l’instant, sans rafraîchir la page.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a routerLink="/login" *ngIf="!signedIn()" class="btn btn-primary">Essayer avec un compte de démo</a>
+          <a routerLink="/app" *ngIf="signedIn()" class="btn btn-primary">Retourner au service</a>
+          <a href="#fonctionnement" class="btn btn-ghost">Voir comment ça marche</a>
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-base-content/60">
+          <li>✓ Mises à jour instantanées</li>
+          <li>✓ Droits par rôle</li>
+          <li>✓ Historique du chat conservé</li>
+        </ul>
+      </div>
+
+      <!-- Aperçu du tableau -->
+      <div class="relative" aria-hidden="true">
+        <div class="absolute -inset-4 -z-10 rounded-[2rem] bg-gradient-to-br from-primary/15 via-transparent to-accent/15 blur-2xl"></div>
+        <div class="rounded-2xl border border-base-300 bg-base-100 p-4 shadow-xl">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="text-sm font-semibold">Service du soir · paris-01</span>
+            <span class="flex items-center gap-1.5 text-xs font-medium text-success">
+              <span class="h-2 w-2 animate-pulse rounded-full bg-success"></span> En direct
+            </span>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="rounded-xl bg-base-200 p-2">
+              <p class="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-base-content/60">
+                <span class="h-2 w-2 rounded-full bg-[#3b82f6]"></span>Validée
+              </p>
+              <div class="rounded-lg border-l-4 border-[#3b82f6] bg-base-100 p-2 shadow-sm">
+                <p class="text-[11px] font-bold">T12 · 2 × Burger</p>
+                <p class="text-[10px] text-base-content/50">Alice · il y a 1 min</p>
+              </div>
+            </div>
+            <div class="rounded-xl bg-base-200 p-2">
+              <p class="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-base-content/60">
+                <span class="h-2 w-2 rounded-full bg-[#8b5cf6]"></span>En préparation
+              </p>
+              <div class="rounded-lg border-l-4 border-[#8b5cf6] bg-base-100 p-2 shadow-sm">
+                <p class="text-[11px] font-bold">T5 · 1 × Risotto</p>
+                <p class="text-[10px] text-base-content/50">« Sans gluten »</p>
+              </div>
+              <div class="mt-2 rounded-lg border-l-4 border-[#8b5cf6] bg-base-100 p-2 shadow-sm">
+                <p class="text-[11px] font-bold">T8 · 3 × Frites</p>
+                <p class="text-[10px] text-base-content/50">Bob · il y a 4 min</p>
+              </div>
+            </div>
+            <div class="rounded-xl bg-base-200 p-2">
+              <p class="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-base-content/60">
+                <span class="h-2 w-2 rounded-full bg-[#10b981]"></span>Prête
+              </p>
+              <div class="rounded-lg border-l-4 border-[#10b981] bg-base-100 p-2 shadow-sm">
+                <p class="text-[11px] font-bold">T3 · 2 × Salade</p>
+                <p class="text-[10px] text-base-content/50">À servir</p>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 space-y-2 rounded-xl bg-base-200 p-3 text-[11px]">
+            <p><span class="font-semibold">bob-cook</span> <span class="text-base-content/50">·</span> Table 8, 5 minutes.</p>
+            <p class="text-right"><span class="rounded-lg bg-primary px-2 py-1 text-primary-content">Merci, j’arrive !</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fonctionnalités -->
+    <section id="fonctionnalites" class="border-y border-base-300 bg-base-100 py-20">
+      <div class="container-page">
+        <p class="eyebrow">Fonctionnalités</p>
+        <h2 class="mt-2 max-w-2xl font-display text-3xl font-bold">Tout ce qu’il faut pour tenir le coup de feu</h2>
+        <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-2xl border border-base-300 bg-base-200/50 p-6 transition hover:-translate-y-0.5 hover:shadow-md" *ngFor="let feature of features">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-xl" aria-hidden="true">{{ feature.icon }}</span>
+            <h3 class="mt-4 text-lg font-semibold">{{ feature.title }}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-base-content/70">{{ feature.text }}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fonctionnement -->
+    <section id="fonctionnement" class="container-page py-20">
+      <p class="eyebrow">Fonctionnement</p>
+      <h2 class="mt-2 font-display text-3xl font-bold">De la salle à la cuisine, en trois temps</h2>
+      <ol class="mt-10 grid gap-6 md:grid-cols-3">
+        <li class="relative rounded-2xl bg-base-100 p-6 shadow-sm" *ngFor="let step of steps; let i = index">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-neutral text-sm font-bold text-neutral-content">{{ i + 1 }}</span>
+          <p class="mt-4 text-xs font-semibold uppercase tracking-wide text-primary">{{ step.who }}</p>
+          <h3 class="mt-1 text-lg font-semibold">{{ step.title }}</h3>
+          <p class="mt-1.5 text-sm text-base-content/70">{{ step.text }}</p>
+        </li>
+      </ol>
+
+      <div class="mt-10 rounded-2xl border border-base-300 bg-base-100 p-6">
+        <p class="text-sm font-semibold">Cycle de vie d’une commande</p>
+        <ul class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+          <li class="badge badge-lg border-0 bg-[#f59e0b]/15 text-[#92600a]">À valider</li>
+          <li aria-hidden="true">→</li>
+          <li class="badge badge-lg border-0 bg-[#3b82f6]/15 text-[#1d4ed8]">Validée</li>
+          <li aria-hidden="true">→</li>
+          <li class="badge badge-lg border-0 bg-[#8b5cf6]/15 text-[#6d28d9]">En préparation</li>
+          <li aria-hidden="true">→</li>
+          <li class="badge badge-lg border-0 bg-[#10b981]/15 text-[#047857]">Prête</li>
+          <li aria-hidden="true">→</li>
+          <li class="badge badge-lg border-0 bg-base-300 text-base-content/70">Servie</li>
+        </ul>
+        <p class="mt-3 text-xs text-base-content/60">
+          Une commande peut être annulée tant qu’elle n’est pas en préparation. Le serveur valide chaque transition.
+        </p>
+      </div>
+    </section>
+
+    <!-- Rôles -->
+    <section id="roles" class="border-y border-base-300 bg-base-100 py-20">
+      <div class="container-page">
+        <p class="eyebrow">Rôles</p>
+        <h2 class="mt-2 font-display text-3xl font-bold">Chacun voit ce qui le concerne</h2>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          <article class="rounded-2xl border border-base-300 p-6" *ngFor="let role of roles">
+            <div class="flex items-center gap-3">
+              <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-secondary text-xl" aria-hidden="true">{{ role.icon }}</span>
+              <h3 class="text-lg font-semibold">{{ role.name }}</h3>
+            </div>
+            <ul class="mt-4 space-y-2 text-sm text-base-content/75">
+              <li class="flex gap-2" *ngFor="let item of role.can"><span class="text-accent" aria-hidden="true">✓</span>{{ item }}</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technique -->
+    <section id="technique" class="container-page py-20">
+      <p class="eyebrow">Sous le capot</p>
+      <h2 class="mt-2 max-w-2xl font-display text-3xl font-bold">Cinq mécanismes comparés, un choix assumé</h2>
+      <p class="mt-3 max-w-2xl text-base-content/70">
+        Le tableau de commandes sait fonctionner en polling, long polling, SSE et Socket.IO. Le chat repose sur WebSocket,
+        puis sur Socket.IO pour partager le même canal que les commandes.
+      </p>
+      <div class="mt-8 overflow-x-auto rounded-2xl border border-base-300 bg-base-100">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mécanisme</th>
+              <th>Principe</th>
+              <th>Dans le projet</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of mechanisms" [class.bg-base-200]="item.highlight">
+              <td class="font-semibold">
+                {{ item.name }}
+                <span class="badge badge-primary badge-sm ml-2" *ngIf="item.highlight">Retenu</span>
+              </td>
+              <td class="text-base-content/70">{{ item.direction }}</td>
+              <td class="text-base-content/70">{{ item.usage }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-4 text-sm text-base-content/60">
+        NestJS · Angular · PostgreSQL avec Prisma · Zod partagé entre le front et le back · Socket.IO · Docker
+      </p>
+    </section>
+
+    <!-- Appel à l'action -->
+    <section class="container-page pb-24">
+      <div class="rounded-3xl bg-neutral p-8 text-neutral-content sm:p-12">
+        <h2 class="max-w-xl font-display text-3xl font-bold">Prêt à lancer le service ?</h2>
+        <p class="mt-3 max-w-xl text-neutral-content/70">
+          Connectez-vous avec un compte de démonstration et ouvrez plusieurs onglets pour voir les commandes circuler.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2.5">
+          <a
+            routerLink="/login"
+            [queryParams]="{ user: account.name }"
+            class="rounded-xl border border-white/15 px-3.5 py-2 text-sm transition hover:bg-white/10"
+            *ngFor="let account of demoAccounts"
+          >
+            <span class="font-semibold">{{ account.name }}</span>
+            <span class="ml-1.5 text-xs text-neutral-content/60">{{ account.role }} · {{ account.restaurant }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-base-300 py-8">
+    <div class="container-page flex flex-wrap items-center justify-between gap-3 text-sm text-base-content/60">
+      <span class="font-display font-bold text-base-content">Bistro Live</span>
+      <span>Projet Web temps réel — Master 2 ESGI</span>
+    </div>
+  </footer>
+</div>

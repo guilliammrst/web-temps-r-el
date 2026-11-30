@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/appdb?schema=public
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-2h}
+      - THROTTLE_DISABLED=${THROTTLE_DISABLED:-false}
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: appdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  frontend:
+    image: node:24-alpine
+    working_dir: /usr/src/app
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/node_modules
+      - /usr/src/app/frontend/node_modules
+    command: sh -c "npm install && npm run build --workspace=shared && rm -rf frontend/.angular/cache && npm run start --workspace=frontend -- --host 0.0.0.0"
+    ports:
+      - "4200:4200"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:

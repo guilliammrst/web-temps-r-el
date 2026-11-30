@@ -1,0 +1,326 @@
+<div class="min-h-screen bg-base-200">
+  <!-- En-tête -->
+  <header class="sticky top-0 z-30 border-b border-base-300 bg-base-100/90 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
+      <a routerLink="/" class="flex items-center gap-2.5" aria-label="Bistro Live, accueil">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg text-primary-content" aria-hidden="true">🍽</span>
+        <span class="hidden font-display text-xl font-bold sm:inline">Bistro Live</span>
+      </a>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <span class="flex items-center gap-2 rounded-full bg-base-200 px-3 py-1.5 text-xs font-medium" role="status">
+          <span class="h-2 w-2 rounded-full" [ngClass]="statusDotClass()"></span>
+          {{ statusLabel() }}
+        </span>
+
+        <div class="hidden text-right sm:block" *ngIf="identity() as user">
+          <p class="text-sm font-semibold leading-tight">{{ user.name }}</p>
+          <p class="text-xs text-base-content/55">{{ roleLabel() }} · {{ user.restaurantId }}</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="signOut()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[1400px] space-y-5 px-4 py-6 sm:px-6">
+    <!-- Titre + actions -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="font-display text-2xl font-bold sm:text-3xl">Service en cours</h1>
+        <p class="mt-1 text-sm text-base-content/60">
+          {{ totalActive() }} commande{{ totalActive() > 1 ? 's' : '' }} active{{ totalActive() > 1 ? 's' : '' }}
+          <span *ngIf="identity() as user">· restaurant {{ user.restaurantId }}</span>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Mécanisme de mise à jour -->
+        <div class="relative">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            (click)="modeMenuOpen.set(!modeMenuOpen())"
+            [attr.aria-expanded]="modeMenuOpen()"
+            aria-haspopup="listbox"
+          >
+            Transport : {{ currentModeLabel() }} ▾
+          </button>
+          <ul
+            class="absolute right-0 z-20 mt-2 w-72 rounded-xl border border-base-300 bg-base-100 p-1.5 shadow-xl"
+            role="listbox"
+            *ngIf="modeMenuOpen()"
+          >
+            <li *ngFor="let option of modes">
+              <button
+                type="button"
+                role="option"
+                class="w-full rounded-lg px-3 py-2 text-left hover:bg-base-200"
+                [class.bg-base-200]="mode() === option.id"
+                [attr.aria-selected]="mode() === option.id"
+                (click)="selectMode(option.id)"
+              >
+                <span class="block text-sm font-semibold">{{ option.label }}</span>
+                <span class="block text-xs text-base-content/60">{{ option.hint }}</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-sm" *ngIf="canCreate()" (click)="openCreateForm()">
+          + Nouvelle commande
+        </button>
+      </div>
+    </div>
+
+    <div class="grid items-start gap-5 xl:grid-cols-[1fr_360px]">
+      <!-- Tableau -->
+      <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4" aria-label="Tableau des commandes">
+        <div class="flex min-h-[200px] flex-col gap-3 rounded-2xl bg-base-300/50 p-3" *ngFor="let column of columns">
+          <header class="flex items-center gap-2 px-1">
+            <span class="h-2.5 w-2.5 rounded-full" [style.background]="statusColors[column.status]"></span>
+            <h2 class="flex-1 text-sm font-semibold text-base-content/80">{{ column.label }}</h2>
+            <span class="badge badge-neutral badge-sm">{{ ordersByStatus(column.status).length }}</span>
+          </header>
+
+          <article
+            class="pop-in rounded-xl border-l-4 bg-base-100 p-3.5 shadow-sm"
+            [style.border-left-color]="statusColors[column.status]"
+            [class.opacity-60]="isBusy(order)"
+            *ngFor="let order of ordersByStatus(column.status)"
+          >
+            <div class="flex items-center justify-between">
+              <span class="badge badge-neutral">Table {{ order.table }}</span>
+              <span class="text-xs text-base-content/50">{{ elapsed(order) }}</span>
+            </div>
+            <ul class="mt-3 space-y-1.5">
+              <li *ngFor="let item of order.items">
+                <p class="flex items-baseline gap-2 text-sm">
+                  <span class="min-w-[1.75rem] rounded-md bg-base-200 px-1.5 text-center text-xs font-bold">{{ item.quantity }}×</span>
+                  <span class="flex-1 font-medium">{{ item.name }}</span>
+                </p>
+                <p class="ml-9 text-xs italic text-warning" *ngIf="item.comment">« {{ item.comment }} »</p>
+              </li>
+            </ul>
+            <p class="mt-3 flex items-center justify-between border-t border-base-200 pt-2 text-xs text-base-content/55">
+              <span>{{ itemCount(order) }} article{{ itemCount(order) > 1 ? 's' : '' }} · {{ order.waiter }}</span>
+              <span class="font-semibold text-base-content/80">{{ total(order) }} €</span>
+            </p>
+
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="btn btn-neutral btn-xs"
+                *ngIf="canAdvance(order)"
+                [disabled]="isBusy(order)"
+                (click)="advanceStatus(order)"
+              >
+                {{ advanceLabel(order) }}
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline btn-error btn-xs"
+                *ngIf="canCancelOrder(order)"
+                [disabled]="isBusy(order)"
+                (click)="cancelOrder(order)"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs ml-auto"
+                (click)="openOrderChat(order)"
+                [attr.aria-label]="'Ouvrir le chat de la table ' + order.table"
+                title="Discuter de cette commande"
+              >
+                💬
+              </button>
+            </div>
+          </article>
+
+          <p class="m-auto py-6 text-center text-xs text-base-content/40" *ngIf="ordersByStatus(column.status).length === 0">
+            Aucune commande
+          </p>
+        </div>
+      </section>
+
+      <!-- Barre latérale : présence + chat -->
+      <aside class="flex flex-col gap-4 xl:sticky xl:top-20" aria-label="Équipe et discussion">
+        <section class="rounded-2xl bg-base-100 p-4 shadow-sm">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-base-content/50">En ligne</h2>
+          <ul class="mt-2.5 flex flex-wrap gap-2">
+            <li class="badge badge-outline gap-1.5 py-3" *ngIf="identity() as user">
+              <span class="h-1.5 w-1.5 rounded-full bg-success"></span>{{ user.name }} (vous)
+            </li>
+            <li class="badge badge-ghost gap-1.5 py-3" *ngFor="let member of presence()">
+              <span class="h-1.5 w-1.5 rounded-full bg-success"></span>{{ member.name }}
+            </li>
+          </ul>
+          <p class="mt-2 text-xs text-base-content/45" *ngIf="presence().length === 0">Vous êtes seul pour l’instant.</p>
+        </section>
+
+        <section class="flex h-[520px] flex-col rounded-2xl bg-base-100 p-4 shadow-sm">
+          <div class="mb-3 flex items-center gap-1 rounded-xl bg-base-200 p-1" role="tablist" aria-label="Canaux de discussion">
+            <button
+              type="button"
+              role="tab"
+              class="flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition"
+              [class.bg-base-100]="sidebarTab() === 'general'"
+              [class.shadow-sm]="sidebarTab() === 'general'"
+              [attr.aria-selected]="sidebarTab() === 'general'"
+              (click)="sidebarTab.set('general')"
+            >
+              Équipe
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition"
+              [class.bg-base-100]="sidebarTab() === 'order'"
+              [class.shadow-sm]="sidebarTab() === 'order'"
+              [class.opacity-40]="!openOrderChatId()"
+              [disabled]="!openOrderChatId()"
+              [attr.aria-selected]="sidebarTab() === 'order'"
+              (click)="sidebarTab.set('order')"
+            >
+              {{ openOrderChatId() ? openOrderChatTable() : 'Commande' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs"
+              *ngIf="openOrderChatId()"
+              (click)="closeOrderChat()"
+              aria-label="Fermer le chat de la commande"
+            >
+              ✕
+            </button>
+          </div>
+
+          <div class="min-h-0 flex-1" *ngIf="sidebarTab() === 'general'">
+            <app-chat></app-chat>
+          </div>
+          <div class="min-h-0 flex-1" *ngIf="sidebarTab() === 'order' && openOrderChatId()">
+            <app-chat [channelId]="orderChatChannel()"></app-chat>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Nouvelle commande -->
+  <div
+    class="fixed inset-0 z-40 flex items-end justify-center bg-neutral/50 p-4 backdrop-blur-sm sm:items-center"
+    *ngIf="showCreateForm()"
+    (click)="showCreateForm.set(false)"
+  >
+    <form
+      class="pop-in w-full max-w-xl rounded-2xl bg-base-100 p-6 shadow-2xl"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-title"
+      (click)="$event.stopPropagation()"
+      (ngSubmit)="createOrder()"
+      (keydown.escape)="showCreateForm.set(false)"
+    >
+      <h2 id="create-title" class="font-display text-xl font-bold">Nouvelle commande</h2>
+      <p class="mt-1 text-sm text-base-content/60">Elle sera envoyée à l’équipe dès sa création.</p>
+
+      <label class="form-control mt-5 w-28">
+        <span class="label-text mb-1 text-xs font-medium">Table</span>
+        <input type="number" min="1" step="1" class="input input-bordered input-sm" [(ngModel)]="newOrder.table" name="table" required />
+      </label>
+
+      <datalist id="menu-suggestions">
+        <option *ngFor="let dish of menu" [value]="dish.name"></option>
+      </datalist>
+
+      <fieldset class="mt-5">
+        <legend class="mb-2 text-xs font-semibold uppercase tracking-wide text-base-content/50">Ce que le client commande</legend>
+        <ul class="max-h-[40vh] space-y-3 overflow-y-auto pr-1">
+          <li class="rounded-xl border border-base-300 p-3" *ngFor="let item of newOrder.items; let i = index; trackBy: trackByIndex">
+            <div class="flex gap-2">
+              <input
+                type="number"
+                min="1"
+                max="99"
+                step="1"
+                class="input input-bordered input-sm w-16 text-center"
+                [(ngModel)]="item.quantity"
+                [name]="'quantity-' + i"
+                [attr.aria-label]="'Quantité de la ligne ' + (i + 1)"
+                required
+              />
+              <input
+                type="text"
+                list="menu-suggestions"
+                class="input input-bordered input-sm min-w-0 flex-1"
+                [(ngModel)]="item.name"
+                [name]="'name-' + i"
+                (ngModelChange)="onItemNameChange(i)"
+                placeholder="Plat ou boisson"
+                [attr.aria-label]="'Nom de la ligne ' + (i + 1)"
+                maxlength="80"
+                autocomplete="off"
+                required
+              />
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                class="input input-bordered input-sm w-20"
+                [(ngModel)]="item.price"
+                [name]="'price-' + i"
+                [attr.aria-label]="'Prix unitaire de la ligne ' + (i + 1)"
+                placeholder="€"
+                required
+              />
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm px-2"
+                (click)="removeItem(i)"
+                [disabled]="newOrder.items.length === 1"
+                [attr.aria-label]="'Supprimer la ligne ' + (i + 1)"
+              >
+                ✕
+              </button>
+            </div>
+            <input
+              type="text"
+              class="input input-bordered input-xs mt-2 w-full"
+              [(ngModel)]="item.comment"
+              [name]="'comment-' + i"
+              placeholder="Précision : sans oignons, cuisson à point, allergie…"
+              [attr.aria-label]="'Précision de la ligne ' + (i + 1)"
+              maxlength="200"
+            />
+          </li>
+        </ul>
+        <button type="button" class="btn btn-ghost btn-sm mt-2 text-primary" (click)="addItem()">+ Ajouter une ligne</button>
+      </fieldset>
+
+      <p class="mt-4 flex items-center justify-between rounded-lg bg-base-200 px-3 py-2 text-sm">
+        <span class="text-base-content/60">Total</span>
+        <strong>{{ formTotal() }} €</strong>
+      </p>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="showCreateForm.set(false)">Annuler</button>
+        <button type="submit" class="btn btn-primary btn-sm" [disabled]="creating()">
+          <span class="loading loading-spinner loading-xs" *ngIf="creating()"></span>
+          Créer la commande
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Notification -->
+  <div class="pointer-events-none fixed bottom-5 left-1/2 z-50 w-full max-w-sm -translate-x-1/2 px-4" *ngIf="toast() as message">
+    <div
+      class="pop-in pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 text-sm shadow-xl"
+      [ngClass]="message.kind === 'error' ? 'bg-error text-white' : 'bg-success text-white'"
+      [attr.role]="message.kind === 'error' ? 'alert' : 'status'"
+    >
+      <span class="flex-1">{{ message.text }}</span>
+      <button type="button" class="opacity-80 hover:opacity-100" (click)="dismissToast()" aria-label="Fermer">✕</button>
+    </div>
+  </div>
+</div>

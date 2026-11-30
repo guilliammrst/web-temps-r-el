@@ -1,0 +1,43 @@
+<div class="flex h-full min-h-0 flex-col">
+  <ul #scroller class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto px-1 py-2" aria-live="polite" aria-label="Messages">
+    <li class="chat pop-in" [class.chat-end]="message.self" [class.chat-start]="!message.self" *ngFor="let message of messages()">
+      <div class="chat-image">
+        <div
+          class="flex h-8 w-8 items-center justify-center rounded-full text-[11px] font-bold text-white"
+          [style.background]="authorColor(message.author)"
+          aria-hidden="true"
+        >
+          {{ initials(message.author) }}
+        </div>
+      </div>
+      <div class="chat-header text-xs text-base-content/60">
+        {{ message.author }}
+        <time class="ml-1 opacity-70">{{ message.createdAt | date: 'HH:mm' }}</time>
+      </div>
+      <div class="chat-bubble text-sm" [class.chat-bubble-primary]="message.self" [class.bg-base-200]="!message.self" [class.text-base-content]="!message.self">
+        {{ message.content }}
+      </div>
+    </li>
+    <li class="my-auto text-center text-sm text-base-content/40" *ngIf="messages().length === 0">
+      Aucun message pour le moment.<br />Écrivez le premier !
+    </li>
+  </ul>
+
+  <p class="px-1 pt-1 text-xs text-error" role="alert" *ngIf="sendError">{{ sendError }}</p>
+
+  <form class="mt-2 flex gap-2" (ngSubmit)="send()">
+    <input
+      type="text"
+      class="input input-bordered input-sm flex-1"
+      [(ngModel)]="draftInput"
+      name="draft"
+      placeholder="Votre message…"
+      aria-label="Votre message"
+      maxlength="500"
+      autocomplete="off"
+      [disabled]="!connected()"
+      required
+    />
+    <button type="submit" class="btn btn-primary btn-sm" [disabled]="!draftInput.trim() || !connected()">Envoyer</button>
+  </form>
+</div>

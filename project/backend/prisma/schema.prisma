@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  Waiter
+  Manager
+  Cook
+}
+
+model User {
+  id           String   @id @default(uuid())
+  role         Role
+  name         String   @unique
+  password     String
+  restaurantId String   @default("default")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum OrderStatus {
+  to_validate
+  validated
+  in_progress
+  ready
+  served
+  cancelled
+}
+
+model Order {
+  id           String       @id @default(uuid())
+  restaurantId String       @default("default")
+  table        Int
+  waiter       String
+  status       OrderStatus  @default(to_validate)
+  time         DateTime     @default(now())
+  items        OrderItem[]
+  events       OrderEvent[]
+
+  @@index([restaurantId])
+  @@map("orders")
+}
+
+enum OrderEventType {
+  created
+  status_updated
+}
+
+model OrderEvent {
+  id        Int            @id @default(autoincrement())
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      OrderEventType
+  createdAt DateTime       @default(now())
+
+  @@map("order_events")
+}
+
+model ChatMessage {
+  id              Int      @id @default(autoincrement())
+  restaurantId    String
+  channelId       String
+  author          String
+  content         String
+  clientMessageId String?
+  createdAt       DateTime @default(now())
+
+  @@index([channelId, id])
+  @@map("chat_messages")
+}
+
+model OrderItem {
+  id       Int     @id @default(autoincrement())
+  orderId  String
+  order    Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  name     String
+  price    Float
+  quantity Int
+  comment  String?
+
+  @@index([orderId])
+  @@map("order_items")
+}

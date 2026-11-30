@@ -1,0 +1,96 @@
+<main class="grid min-h-screen lg:grid-cols-2">
+  <!-- Panneau de marque -->
+  <aside class="relative hidden flex-col justify-between overflow-hidden bg-neutral p-12 text-neutral-content lg:flex">
+    <div class="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-primary/30 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-accent/25 blur-3xl" aria-hidden="true"></div>
+    <a routerLink="/" class="relative flex items-center gap-2.5" aria-label="Bistro Live, accueil">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-xl text-primary-content" aria-hidden="true">🍽</span>
+      <span class="font-display text-2xl font-bold">Bistro Live</span>
+    </a>
+    <div class="relative">
+      <h2 class="font-display text-4xl font-bold leading-tight">La salle et la cuisine, enfin synchronisées.</h2>
+      <p class="mt-4 max-w-md text-neutral-content/70">
+        Commandes, statuts et messages d’équipe arrivent en temps réel, avec les droits de chaque rôle.
+      </p>
+    </div>
+    <p class="relative text-sm text-neutral-content/50">Projet Web temps réel — Master 2 ESGI</p>
+  </aside>
+
+  <!-- Formulaire -->
+  <section class="flex items-center justify-center px-5 py-12">
+    <div class="w-full max-w-md">
+      <a routerLink="/" class="mb-8 flex items-center gap-2.5 lg:hidden" aria-label="Bistro Live, accueil">
+        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg text-primary-content" aria-hidden="true">🍽</span>
+        <span class="font-display text-xl font-bold">Bistro Live</span>
+      </a>
+
+      <h1 class="font-display text-3xl font-bold">Connexion</h1>
+      <p class="mt-1.5 text-sm text-base-content/60">Identifiez-vous pour rejoindre le service de votre restaurant.</p>
+
+      <form class="mt-7 space-y-4" (ngSubmit)="submit()" aria-describedby="login-error">
+        <label class="form-control w-full">
+          <span class="label-text mb-1.5 text-sm font-medium">Nom d’utilisateur</span>
+          <input
+            type="text"
+            class="input input-bordered w-full"
+            [(ngModel)]="name"
+            name="name"
+            autocomplete="username"
+            autocapitalize="none"
+            required
+          />
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text mb-1.5 text-sm font-medium">Mot de passe</span>
+          <span class="relative block">
+            <input
+              [type]="showPassword() ? 'text' : 'password'"
+              class="input input-bordered w-full pr-20"
+              [(ngModel)]="password"
+              name="password"
+              autocomplete="current-password"
+              required
+            />
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs absolute right-2 top-1/2 -translate-y-1/2"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-pressed]="showPassword()"
+            >
+              {{ showPassword() ? 'Masquer' : 'Afficher' }}
+            </button>
+          </span>
+        </label>
+
+        <p id="login-error" class="rounded-lg bg-error/10 px-3 py-2 text-sm text-error" role="alert" *ngIf="error()">
+          {{ error() }}
+        </p>
+
+        <button type="submit" class="btn btn-primary w-full" [disabled]="loggingIn()">
+          <span class="loading loading-spinner loading-sm" *ngIf="loggingIn()"></span>
+          {{ loggingIn() ? 'Connexion…' : 'Se connecter' }}
+        </button>
+      </form>
+
+      <div class="mt-9">
+        <p class="text-xs font-semibold uppercase tracking-wide text-base-content/50">Comptes de démonstration</p>
+        <p class="mt-1 text-xs text-base-content/50">Un clic pré-remplit le formulaire (mot de passe commun : <code>password123</code>).</p>
+        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+          <li *ngFor="let account of demoAccounts">
+            <button
+              type="button"
+              class="flex w-full flex-col rounded-xl border border-base-300 bg-base-100 px-3.5 py-2.5 text-left transition hover:border-primary/50 hover:shadow-sm"
+              [class.border-primary]="name === account.name"
+              (click)="useAccount(account.name)"
+            >
+              <span class="text-sm font-semibold">{{ account.name }}</span>
+              <span class="text-xs text-base-content/55">{{ account.role }} · {{ account.restaurant }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+
+      <a routerLink="/" class="mt-8 inline-block text-sm text-base-content/60 hover:text-base-content">← Retour à l’accueil</a>
+    </div>
+  </section>
+</main>
