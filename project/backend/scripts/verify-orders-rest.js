@@ -7,7 +7,7 @@
  */
 const { io } = require('socket.io-client');
 
-const U = process.env.API_URL ?? 'http://localhost:3000';
+const U = process.env.API_URL ?? 'http://localhost:3847';
 let failures = 0;
 function check(label, ok) {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}`);

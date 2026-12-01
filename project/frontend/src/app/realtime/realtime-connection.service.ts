@@ -32,7 +32,7 @@ import { io, Socket } from 'socket.io-client';
 import type { ZodType, ZodTypeDef } from 'zod';
 import { ConnectionStatus } from '../orders/connection-status.service';
 
-const SOCKET_URL = 'http://localhost:3000';
+const SOCKET_URL = 'http://localhost:3847';
 
 export interface ChatMessageView {
   messageId: string;

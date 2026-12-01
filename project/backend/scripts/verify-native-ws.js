@@ -10,7 +10,7 @@
  */
 const WebSocket = require('ws');
 
-const API_URL = process.env.API_URL ?? 'http://localhost:3000';
+const API_URL = process.env.API_URL ?? 'http://localhost:3847';
 const WS_URL = API_URL.replace(/^http/, 'ws') + '/ws/chat';
 const PASSWORD = 'password123';
 

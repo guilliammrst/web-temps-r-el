@@ -14,7 +14,7 @@
  */
 const { io } = require('socket.io-client');
 
-const API_URL = process.env.API_URL ?? 'http://localhost:3000';
+const API_URL = process.env.API_URL ?? 'http://localhost:3847';
 const DEMO_PASSWORD = 'password123';
 
 async function login(name) {
